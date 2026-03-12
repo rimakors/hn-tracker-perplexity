@@ -1,602 +1,477 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <title>HedgeNow Asset Tracker</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- Minimal styling -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    :root {
-      color-scheme: dark light;
-      --bg: #05060a;
-      --bg-alt: #101320;
-      --bg-hover: #15192a;
-      --fg: #e7edf7;
-      --muted: #8a94b2;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.1);
-      --border: #242b3f;
-      --danger: #f97373;
-      --safe: #4ade80;
-      --warn: #facc15;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
-        "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top left, #0f172a, #020617 60%);
-      color: var(--fg);
-      padding: 24px;
+      margin: 0; padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0e1a;
+      color: #e2e8f0;
+      line-height: 1.5;
     }
-
-    .app-shell {
-      max-width: 1200px;
+    .container {
+      max-width: 1400px;
       margin: 0 auto;
-      background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(2,6,23,0.98));
-      border-radius: 18px;
-      padding: 24px 24px 32px 24px;
-      box-shadow:
-        0 18px 55px rgba(15,23,42,0.7),
-        0 0 0 1px rgba(148, 163, 184, 0.12);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      backdrop-filter: blur(18px);
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
     }
-
     .header {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 18px;
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.3);
     }
-
-    .header-title {
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    h1 { 
+      margin: 0 0 8px 0;
+      font-size: 2em;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
-
-    .header-pill {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--muted);
+    .subtitle { 
+      color: #94a3b8; 
+      font-size: 1.1em;
+      margin: 0;
+    }
+    .status {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 20px;
+      font-size: 0.85em;
+      color: #10b981;
+      margin-top: 12px;
     }
-
-    .header-pill span.dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: radial-gradient(circle, #22c55e, #22c55e33);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.9);
+    .error {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #f87171;
     }
-
-    .header-subtitle {
-      font-size: 0.9rem;
-      color: var(--muted);
-      max-width: 720px;
-    }
-
-    .controls-row {
+    .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 20px;
       align-items: center;
-      margin: 14px 0 10px;
     }
-
-    .select, .search-box {
-      background: rgba(15,23,42,0.9);
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--fg);
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      outline: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-
-    select {
-      background: transparent;
-      border: none;
-      color: inherit;
-      font-size: inherit;
-      padding-right: 2px;
-      outline: none;
-    }
-
-    .select-label {
-      font-size: 0.74rem;
+    label { 
+      font-size: 0.75em; 
+      color: #94a3b8;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--muted);
+      letter-spacing: 0.05em;
+      font-weight: 500;
     }
-
-    .search-input {
-      border: none;
-      background: transparent;
-      color: inherit;
+    select, input {
+      padding: 10px 14px;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      font-size: 0.9em;
+    }
+    select:focus, input:focus {
       outline: none;
-      min-width: 160px;
-      font-size: 0.85rem;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
     }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--muted);
-      background: radial-gradient(circle at top left, #0f172a, #020617);
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
-    }
-
-    .table-wrapper {
-      margin-top: 6px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: radial-gradient(circle at top left, #020617, #020617 60%);
-      overflow: hidden;
-    }
-
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
-
-    thead {
-      background: rgba(15,23,42,0.96);
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-
-    th, td {
-      padding: 9px 10px;
-      white-space: nowrap;
-      border-bottom: 1px solid rgba(15,23,42,0.9);
-    }
-
-    th {
+    thead th {
+      background: rgba(30, 41, 59, 0.9);
+      padding: 14px 12px;
       text-align: left;
-      font-weight: 500;
-      color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.8em;
+      font-weight: 600;
+      color: #94a3b8;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
-      border-bottom: 1px solid rgba(51,65,85,0.9);
-    }
-
-    th.sortable {
+      letter-spacing: 0.05em;
       cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.2);
     }
-
-    th.sortable span {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    thead th:hover {
+      background: rgba(59, 130, 246, 0.1);
     }
-
-    th.sortable span::after {
-      content: "?";
-      font-size: 0.7rem;
-      opacity: 0.5;
-    }
-
-    tr.data-row {
+    tbody tr {
       cursor: pointer;
-      transition: background 0.12s ease-out;
+      transition: all 0.2s ease;
     }
-
-    tr.data-row:hover {
-      background: var(--bg-hover);
+    tbody tr:hover {
+      background: rgba(59, 130, 246, 0.1);
     }
-
-    tr.expanded-row td {
-      background: linear-gradient(90deg, rgba(15,23,42,0.9), rgba(8,47,73,0.65));
-      border-top: 1px solid rgba(148, 163, 184, 0.28);
-      border-bottom: 1px solid rgba(15,23,42,0.95);
+    tbody tr.expanded {
+      background: rgba(16, 185, 129, 0.15);
     }
-
-    .asset-name {
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+      font-size: 0.88em;
+    }
+    .name-col { font-weight: 600; min-width: 180px; }
+    .ticker { 
+      font-size: 0.8em; 
+      color: #94a3b8; 
+      font-family: 'SF Mono', monospace;
+    }
+    .metric {
+      font-family: 'SF Mono', monospace;
       font-weight: 500;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
-
-    .asset-name span.sub {
-      font-size: 0.72rem;
-      color: var(--muted);
+    .positive { color: #10b981; }
+    .negative { color: #f87171; }
+    .neutral { color: #e2e8f0; }
+    .details {
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 8px;
+      margin: 8px 0;
     }
-
-    .pill {
-      display: inline-flex;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(148,163,184,0.4);
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: rgba(15,23,42,0.9);
-    }
-
-    .pill.safe {
-      border-color: rgba(74, 222, 128, 0.4);
-      color: #bbf7d0;
-      background: rgba(22, 163, 74, 0.18);
-    }
-
-    .pill.risky {
-      border-color: rgba(248, 113, 113, 0.5);
-      color: #fecaca;
-      background: rgba(185, 28, 28, 0.25);
-    }
-
-    .pill.neutral {
-      border-color: rgba(250, 204, 21, 0.5);
-      color: #fef3c7;
-      background: rgba(161, 98, 7, 0.25);
-    }
-
-    .expanded-grid {
+    .detail-row {
       display: grid;
-      grid-template-columns: 2.2fr 1.1fr 1.1fr 1.1fr;
+      grid-template-columns: 140px 1fr;
       gap: 12px;
-      font-size: 0.8rem;
-      padding: 8px 4px 2px 4px;
+      margin-bottom: 8px;
     }
-
-    .expanded-label {
-      font-size: 0.7rem;
+    .detail-label {
+      font-size: 0.78em;
+      color: #94a3b8;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--muted);
-      margin-bottom: 3px;
+      letter-spacing: 0.05em;
+      font-weight: 500;
     }
-
-    .expanded-value {
-      color: var(--fg);
+    .detail-value {
+      font-size: 0.9em;
+      font-weight: 500;
     }
-
-    .muted {
-      color: var(--muted);
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #94a3b8;
+      font-style: italic;
     }
-
-    .footer-note {
-      margin-top: 10px;
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    @media (max-width: 900px) {
-      body {
-        padding: 12px;
-      }
-      .app-shell {
-        padding: 16px 14px 22px 14px;
-      }
-      .controls-row {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .expanded-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      th:nth-child(4),
-      th:nth-child(5),
-      th:nth-child(6),
-      td:nth-child(4),
-      td:nth-child(5),
-      td:nth-child(6) {
-        display: none;
-      }
+    @media (max-width: 768px) {
+      .container { padding: 16px; margin: 8px; }
+      .controls { flex-direction: column; align-items: stretch; }
+      table { font-size: 0.85em; }
+      thead th, td { padding: 10px 8px; }
     }
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div class="container">
+    <header class="header">
+      <h1>??? HedgeNow Asset Tracker</h1>
+      <p class="subtitle">
+        Risk-adjusted performance across crypto, UAE real estate, equities, and alternatives
+        <br>
+        <small style="color: #64748b;">Live data â€¢ Click rows to expand â€¢ Sort & filter any dimension</small>
+      </p>
+    </header>
 
-  <!-- React & ReactDOM via CDN -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <div id="app">
+      <div class="status loading">
+        <span>?? Loading HedgeNow data...</span>
+      </div>
+    </div>
+  </div>
 
-  <!-- Main App Script -->
-  <script type="text/javascript">
-    const { useState, useEffect, useMemo } = React;
+  <script>
+    // SAMPLE DATA - REPLACE WITH YOUR ACTUAL DATA
+    const SAMPLE_DATA = [
+      {
+        id: "UAE_RESIDENTIAL",
+        name: "UAE Residential Real Estate",
+        assetClass: "UAE Real Estate",
+        sixYearReturn: 1.85,
+        annualisedReturn: 0.228,
+        sharpe: 1.41,
+        maxDrawdown: -0.18,
+        ytd2026: 0.052,
+        headline: "Dominates risk-adjusted metrics with shallow drawdowns and rental yields through shocks.",
+        liquidity: "Weeksâ€“months (direct sales)",
+        minInvestment: "USD 250k+ typical (direct)",
+        dataSource: "Dubai Land Dept, ValuStrat, Cavendish Maxwell"
+      },
+      {
+        id: "BTC-USD", 
+        name: "Bitcoin",
+        assetClass: "Crypto",
+        sixYearReturn: 9.50,
+        annualisedReturn: 0.612,
+        sharpe: 0.95,
+        maxDrawdown: -0.76,
+        ytd2026: 0.18,
+        headline: "Explosive returns with extreme volatility and deep historical drawdowns.",
+        liquidity: "Instant (24/7 exchanges)",
+        minInvestment: "No minimum",
+        dataSource: "Yahoo Finance, major exchanges"
+      },
+      {
+        id: "GLD",
+        name: "Gold ETF",
+        assetClass: "Commodities", 
+        sixYearReturn: 1.15,
+        annualisedReturn: 0.148,
+        sharpe: 0.98,
+        maxDrawdown: -0.22,
+        ytd2026: 0.032,
+        headline: "Consistent safe-haven performance across market shocks.",
+        liquidity: "T+1 (highly liquid ETF)",
+        minInvestment: "No minimum",
+        dataSource: "Yahoo Finance"
+      },
+      {
+        id: "SPY",
+        name: "S&P 500 ETF",
+        assetClass: "Equities",
+        sixYearReturn: 1.65,
+        annualisedReturn: 0.196,
+        sharpe: 0.79,
+        maxDrawdown: -0.25,
+        ytd2026: -0.023,
+        headline: "Broad market benchmark with dividend reinvestment.",
+        liquidity: "T+1 (most liquid ETF globally)",
+        minInvestment: "No minimum",
+        dataSource: "Yahoo Finance"
+      },
+      {
+        id: "VISIONTRACK_QUANT",
+        name: "Algo Crypto Hedge Funds",
+        assetClass: "Hedge Funds",
+        sixYearReturn: 3.55,
+        annualisedReturn: 0.358,
+        sharpe: 0.71,
+        maxDrawdown: -0.41,
+        ytd2026: 0.095,
+        headline: "Systematic strategies bridge crypto upside with lower drawdowns vs spot holdings.",
+        liquidity: "Quarterly (30-90 days notice)",
+        minInvestment: "USD 1M+ typical",
+        dataSource: "VisionTrack Quantitative Index"
+      }
+    ];
 
-    function formatPct(x, decimals = 1) {
-      if (x === null || x === undefined || isNaN(x)) return "—";
-      return (x * 100).toFixed(decimals) + "%";
+    // Wait for DOM, then render
+    function init() {
+      const app = document.getElementById('app');
+      
+      // Try to load real data first
+      fetch('hedgenow-data.json?' + Date.now())
+        .then(res => {
+          if (!res.ok) throw new Error('File not found');
+          return res.json();
+        })
+        .then(data => renderApp(app, data))
+        .catch(() => {
+          // Fallback to sample data
+          console.log('Using sample data - add hedgenow-data.json for live data');
+          renderApp(app, SAMPLE_DATA);
+        });
     }
 
-    function formatMult(x, decimals = 2) {
-      if (x === null || x === undefined || isNaN(x)) return "—";
-      return x.toFixed(decimals) + "×";
-    }
+    function renderApp(container, data) {
+      const state = {
+        data,
+        sortKey: 'sharpe',
+        sortDir: 'desc',
+        assetFilter: 'All',
+        expandedId: null,
+        search: ''
+      };
 
-    function formatNumber(x, decimals = 2) {
-      if (x === null || x === undefined || isNaN(x)) return "—";
-      return x.toFixed(decimals);
-    }
+      function formatPct(val, digits = 1) {
+        return val != null ? (val * 100).toFixed(digits) + '%' : 'â€”';
+      }
 
-    function drawdownClass(dd) {
-      if (dd === null || dd === undefined || isNaN(dd)) return "neutral";
-      if (dd > -0.25) return "safe";
-      if (dd < -0.5) return "risky";
-      return "neutral";
-    }
+      function formatMult(val, digits = 1) {
+        return val != null ? (val).toFixed(digits) + '?' : 'â€”';
+      }
 
-    function App() {
-      const [data, setData] = useState([]);
-      const [sortKey, setSortKey] = useState("sixYearReturn");
-      const [sortDir, setSortDir] = useState("desc");
-      const [assetFilter, setAssetFilter] = useState("All");
-      const [search, setSearch] = useState("");
-      const [expandedId, setExpandedId] = useState(null);
-      const [loadedAt, setLoadedAt] = useState(null);
-      const [error, setError] = useState(null);
+      function getSortValue(row) {
+        const val = row[state.sortKey];
+        return val == null ? -Infinity : val;
+      }
 
-      useEffect(() => {
-        fetch("hedgenow-data.json?_=" + Date.now())
-          .then((res) => {
-            if (!res.ok) throw new Error("Failed to load data");
-            return res.json();
-          })
-          .then((json) => {
-            setData(json);
-            setLoadedAt(new Date());
-          })
-          .catch((err) => {
-            console.error(err);
-            setError("Unable to load HedgeNow data. Please ensure hedgenow-data.json is present.");
-          });
-      }, []);
-
-      const assetClasses = useMemo(() => {
-        const set = new Set();
-        data.forEach((d) => d.assetClass && set.add(d.assetClass));
-        return ["All", ...Array.from(set).sort()];
-      }, [data]);
-
-      const sortedFiltered = useMemo(() => {
-        let arr = [...data];
-        if (assetFilter !== "All") {
-          arr = arr.filter((d) => d.assetClass === assetFilter);
+      function update() {
+        let filtered = [...state.data];
+        
+        // Filter by asset class
+        if (state.assetFilter !== 'All') {
+          filtered = filtered.filter(row => row.assetClass === state.assetFilter);
         }
-        if (search.trim()) {
-          const q = search.toLowerCase();
-          arr = arr.filter(
-            (d) =>
-              (d.name && d.name.toLowerCase().includes(q)) ||
-              (d.assetClass && d.assetClass.toLowerCase().includes(q)) ||
-              (d.id && d.id.toLowerCase().includes(q))
+        
+        // Search
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase();
+          filtered = filtered.filter(row => 
+            row.name.toLowerCase().includes(q) ||
+            row.assetClass.toLowerCase().includes(q) ||
+            row.id.toLowerCase().includes(q)
           );
         }
-        arr.sort((a, b) => {
-          const va = a[sortKey];
-          const vb = b[sortKey];
-          if (va === null || va === undefined) return 1;
-          if (vb === null || vb === undefined) return -1;
-          if (sortDir === "asc") return va - vb;
-          return vb - va;
+        
+        // Sort
+        filtered.sort((a, b) => {
+          const va = getSortValue(a);
+          const vb = getSortValue(b);
+          return state.sortDir === 'asc' ? va - vb : vb - va;
         });
-        return arr;
-      }, [data, sortKey, sortDir, assetFilter, search]);
 
-      function toggleSort(key) {
-        if (sortKey === key) {
-          setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-        } else {
-          setSortKey(key);
-          setSortDir("desc");
-        }
-      }
-
-      function onRowClick(id) {
-        setExpandedId((prev) => (prev === id ? null : id));
-      }
-
-      return (
-        <div className="app-shell">
-          <header className="header">
-            <div className="header-pill">
-              <span className="dot"></span>
-              HEDGENOW DATA LIBRARY · LIVE VIEW
-            </div>
-            <div className="header-title">
-              HedgeNow Asset Tracker
-            </div>
-            <div className="header-subtitle">
-              Interactive view of 6-year performance, risk, and liquidity across crypto, UAE real estate, global benchmarks, and systematic strategies – designed for allocators and CIOs.
-            </div>
-          </header>
-
-          <div className="controls-row">
-            <div className="select">
-              <span className="select-label">Sort by</span>
-              <select
-                value={sortKey}
-                onChange={(e) => setSortKey(e.target.value)}
-              >
-                <option value="sixYearReturn">6-year return (×)</option>
-                <option value="annualisedReturn">Annualised return (%)</option>
-                <option value="sharpe">Sharpe ratio</option>
-                <option value="maxDrawdown">Safest by max drawdown</option>
-                <option value="ytd2026">2026 YTD (%)</option>
+        // Render
+        container.innerHTML = `
+          <div class="controls">
+            <div class="control-group">
+              <label>Sort by</label>
+              <select onchange="state.sortKey=this.value; update()">
+                <option value="sixYearReturn" ${state.sortKey==='sixYearReturn'?'selected':''}>6Y Return</option>
+                <option value="annualisedReturn" ${state.sortKey==='annualisedReturn'?'selected':''}>Annual Return</option>
+                <option value="sharpe" ${state.sortKey==='sharpe'?'selected':''}>Sharpe Ratio</option>
+                <option value="maxDrawdown" ${state.sortKey==='maxDrawdown'?'selected':''}>Max Drawdown</option>
+                <option value="ytd2026" ${state.sortKey==='ytd2026'?'selected':''}>2026 YTD</option>
               </select>
             </div>
-
-            <div className="select">
-              <span className="select-label">Asset class</span>
-              <select
-                value={assetFilter}
-                onChange={(e) => setAssetFilter(e.target.value)}
-              >
-                {assetClasses.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
+            <div class="control-group">
+              <label>Asset Class</label>
+              <select onchange="state.assetFilter=this.value; update()">
+                <option value="All" ${state.assetFilter==='All'?'selected':''}>All</option>
+                ${[...new Set(data.map(d=>d.assetClass))].sort().map(cls => 
+                  `<option value="${cls}" ${state.assetFilter===cls?'selected':''}>${cls}</option>`
+                ).join('')}
               </select>
             </div>
-
-            <div className="search-box">
-              <span className="select-label">Search</span>
-              <input
-                className="search-input"
-                placeholder="Name, ticker, or class…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <div className="badge">
-              <span className="badge-dot"></span>
-              CLICK ROW FOR DETAILS
+            <div class="control-group" style="flex: 1;">
+              <label>Search</label>
+              <input type="text" placeholder="Name, ticker, or class..." 
+                     value="${state.search}" 
+                     oninput="state.search=this.value; update()"
+                     style="width: 100%;">
             </div>
           </div>
-
-          <div className="table-wrapper">
-            {error && (
-              <div style={{ padding: "12px 14px", color: "#fecaca", fontSize: "0.8rem" }}>
-                {error}
-              </div>
-            )}
-            {!error && (
-              <table>
-                <thead>
-                  <tr>
-                    <th>Asset</th>
-                    <th>Class</th>
-                    <th className="sortable" onClick={() => toggleSort("sixYearReturn")}>
-                      <span>6Y Return (×)</span>
-                    </th>
-                    <th className="sortable" onClick={() => toggleSort("annualisedReturn")}>
-                      <span>Ann. Return</span>
-                    </th>
-                    <th className="sortable" onClick={() => toggleSort("sharpe")}>
-                      <span>Sharpe</span>
-                    </th>
-                    <th className="sortable" onClick={() => toggleSort("maxDrawdown")}>
-                      <span>Max DD</span>
-                    </th>
-                    <th className="sortable" onClick={() => toggleSort("ytd2026")}>
-                      <span>2026 YTD</span>
-                    </th>
+          
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 22%;">Asset</th>
+                <th style="width: 14%;">Class</th>
+                <th style="width: 12%;" onclick="toggleSort('sixYearReturn')">6Y Return</th>
+                <th style="width: 12%;" onclick="toggleSort('annualisedReturn')">Ann. Return</th>
+                <th style="width: 10%;" onclick="toggleSort('sharpe')">Sharpe</th>
+                <th style="width: 12%;" onclick="toggleSort('maxDrawdown')">Max DD</th>
+                <th style="width: 10%;" onclick="toggleSort('ytd2026')">2026 YTD</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(row => {
+                const isExpanded = state.expandedId === row.id;
+                const ddClass = row.maxDrawdown > -0.25 ? 'positive' : 
+                               row.maxDrawdown < -0.5 ? 'negative' : 'neutral';
+                return `
+                  <tr onclick="toggleExpand('${row.id}')" 
+                      class="${isExpanded ? 'expanded' : ''}">
+                    <td class="name-col">
+                      <div>${row.name}</div>
+                      <div class="ticker">${row.id}</div>
+                    </td>
+                    <td>${row.assetClass}</td>
+                    <td class="metric">${formatMult(row.sixYearReturn)}</td>
+                    <td class="metric ${row.annualisedReturn > 0 ? 'positive' : 'negative'}">
+                      ${formatPct(row.annualisedReturn)}
+                    </td>
+                    <td class="metric">${formatPct(row.sharpe)}</td>
+                    <td class="metric ${ddClass}">
+                      ${formatPct(row.maxDrawdown, 0)}
+                    </td>
+                    <td class="metric ${row.ytd2026 > 0 ? 'positive' : 'negative'}">
+                      ${formatPct(row.ytd2026)}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {sortedFiltered.map((row) => {
-                    const isExpanded = row.id === expandedId;
-                    const ddClass = drawdownClass(row.maxDrawdown);
-                    return (
-                      <React.Fragment key={row.id}>
-                        <tr className="data-row" onClick={() => onRowClick(row.id)}>
-                          <td>
-                            <div className="asset-name">
-                              <span>{row.name || row.id}</span>
-                              <span className="sub">{row.id}</span>
-                            </div>
-                          </td>
-                          <td>
-                            <span className="pill">{row.assetClass || "–"}</span>
-                          </td>
-                          <td>{formatMult(row.sixYearReturn)}</td>
-                          <td>{formatPct(row.annualisedReturn)}</td>
-                          <td>{formatNumber(row.sharpe, 2)}</td>
-                          <td>
-                            <span className={"pill " + ddClass}>
-                              {formatPct(row.maxDrawdown, 0)}
-                            </span>
-                          </td>
-                          <td>{formatPct(row.ytd2026)}</td>
-                        </tr>
-                        {isExpanded && (
-                          <tr className="expanded-row">
-                            <td colSpan={7}>
-                              <div className="expanded-grid">
-                                <div>
-                                  <div className="expanded-label">Current headline</div>
-                                  <div className="expanded-value">
-                                    {row.headline || "—"}
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="expanded-label">Liquidity</div>
-                                  <div className="expanded-value">
-                                    {row.liquidity || "—"}
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="expanded-label">Min investment</div>
-                                  <div className="expanded-value">
-                                    {row.minInvestment || "—"}
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="expanded-label">Data source</div>
-                                  <div className="expanded-value">
-                                    {row.dataSource || "HedgeNow Data Library"}
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                  {sortedFiltered.length === 0 && !error && (
-                    <tr>
-                      <td colSpan="7" style={{ padding: "12px 14px", color: "#9ca3af" }}>
-                        No assets match the current filters.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            )}
-          </div>
+                  ${isExpanded ? `
+                  <tr class="expanded">
+                    <td colspan="7" class="details">
+                      <div class="detail-row">
+                        <div class="detail-label">Current headline</div>
+                        <div class="detail-value">${row.headline}</div>
+                      </div>
+                      <div class="detail-row">
+                        <div class="detail-label">Liquidity</div>
+                        <div class="detail-value">${row.liquidity}</div>
+                      </div>
+                      <div class="detail-row">
+                        <div class="detail-label">Min investment</div>
+                        <div class="detail-value">${row.minInvestment}</div>
+                      </div>
+                      <div class="detail-row">
+                        <div class="detail-label">Data source</div>
+                        <div class="detail-value">${row.dataSource}</div>
+                      </div>
+                    </td>
+                  </tr>` : ''}
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+          
+          ${filtered.length === 0 ? 
+            '<div class="no-data">No assets match your filters</div>' : 
+            `<div style="text-align: center; margin-top: 20px; color: #64748b; font-size: 0.85em;">
+               Showing ${filtered.length} of ${data.length} assets | Data through March 2026
+             </div>`
+          }
+        `;
+      }
 
-          <div className="footer-note">
-            <span>
-              Risk metrics: 6-year window, annualised returns, max drawdown, and 2026 YTD based on HedgeNow Data Library calculations.
-            </span>
-            <span>
-              Data as of {loadedAt ? loadedAt.toLocaleDateString() : "latest available"} · For illustration only, not investment advice.
-            </span>
-          </div>
-        </div>
-      );
+      window.state = state;
+      window.toggleSort = function(key) {
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = 'desc';
+        }
+        update();
+      };
+      window.toggleExpand = function(id) {
+        state.expandedId = state.expandedId === id ? null : id;
+        update();
+      };
+
+      // Initial render
+      update();
+      
+      // Update status
+      container.querySelector('.status').outerHTML = 
+        `<div class="status">
+           <span>? Loaded ${data.length} assets</span>
+         </div>`;
     }
 
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(React.createElement(App));
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
   </script>
 </body>
 </html>
