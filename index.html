@@ -182,7 +182,7 @@
 <body>
   <div class="container">
     <header class="header">
-      <h1>??? HedgeNow Asset Tracker</h1>
+      <h1>🛡️ HedgeNow Asset Tracker</h1>
       <p class="subtitle">
         Risk-adjusted performance across crypto, UAE real estate, equities, and alternatives
         <br>
@@ -192,7 +192,7 @@
 
     <div id="app">
       <div class="status loading">
-        <span>?? Loading HedgeNow data...</span>
+        <span>🔄 Loading HedgeNow data...</span>
       </div>
     </div>
   </div>
@@ -305,7 +305,7 @@
       }
 
       function formatMult(val, digits = 1) {
-        return val != null ? (val).toFixed(digits) + '?' : '—';
+        return val != null ? (val).toFixed(digits) + '×' : '—';
       }
 
       function getSortValue(row) {
@@ -462,7 +462,7 @@
       // Update status
       container.querySelector('.status').outerHTML = 
         `<div class="status">
-           <span>? Loaded ${data.length} assets</span>
+           <span>✅ Loaded ${data.length} assets</span>
          </div>`;
     }
 
