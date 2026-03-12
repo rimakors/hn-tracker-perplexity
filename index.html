@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HedgeNow Asset Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Minimal styling -->
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #05060a;
+      --bg-alt: #101320;
+      --bg-hover: #15192a;
+      --fg: #e7edf7;
+      --muted: #8a94b2;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --border: #242b3f;
+      --danger: #f97373;
+      --safe: #4ade80;
+      --warn: #facc15;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #0f172a, #020617 60%);
+      color: var(--fg);
+      padding: 24px;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(2,6,23,0.98));
+      border-radius: 18px;
+      padding: 24px 24px 32px 24px;
+      box-shadow:
+        0 18px 55px rgba(15,23,42,0.7),
+        0 0 0 1px rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(18px);
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .header-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-pill {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-pill span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #22c55e, #22c55e33);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.9);
+    }
+
+    .header-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 14px 0 10px;
+    }
+
+    .select, .search-box {
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: inherit;
+      padding-right: 2px;
+      outline: none;
+    }
+
+    .select-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .search-input {
+      border: none;
+      background: transparent;
+      color: inherit;
+      outline: none;
+      min-width: 160px;
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      background: radial-gradient(circle at top left, #0f172a, #020617);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+    }
+
+    .table-wrapper {
+      margin-top: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top left, #020617, #020617 60%);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    thead {
+      background: rgba(15,23,42,0.96);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(15,23,42,0.9);
+    }
+
+    th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      border-bottom: 1px solid rgba(51,65,85,0.9);
+    }
+
+    th.sortable {
+      cursor: pointer;
+    }
+
+    th.sortable span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    th.sortable span::after {
+      content: "?";
+      font-size: 0.7rem;
+      opacity: 0.5;
+    }
+
+    tr.data-row {
+      cursor: pointer;
+      transition: background 0.12s ease-out;
+    }
+
+    tr.data-row:hover {
+      background: var(--bg-hover);
+    }
+
+    tr.expanded-row td {
+      background: linear-gradient(90deg, rgba(15,23,42,0.9), rgba(8,47,73,0.65));
+      border-top: 1px solid rgba(148, 163, 184, 0.28);
+      border-bottom: 1px solid rgba(15,23,42,0.95);
+    }
+
+    .asset-name {
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .asset-name span.sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .pill.safe {
+      border-color: rgba(74, 222, 128, 0.4);
+      color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.18);
+    }
+
+    .pill.risky {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      background: rgba(185, 28, 28, 0.25);
+    }
+
+    .pill.neutral {
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #fef3c7;
+      background: rgba(161, 98, 7, 0.25);
+    }
+
+    .expanded-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1.1fr 1.1fr 1.1fr;
+      gap: 12px;
+      font-size: 0.8rem;
+      padding: 8px 4px 2px 4px;
+    }
+
+    .expanded-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .expanded-value {
+      color: var(--fg);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 12px;
+      }
+      .app-shell {
+        padding: 16px 14px 22px 14px;
+      }
+      .controls-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .expanded-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      th:nth-child(4),
+      th:nth-child(5),
+      th:nth-child(6),
+      td:nth-child(4),
+      td:nth-child(5),
+      td:nth-child(6) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React & ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Main App Script -->
+  <script type="text/javascript">
+    const { useState, useEffect, useMemo } = React;
+
+    function formatPct(x, decimals = 1) {
+      if (x === null || x === undefined || isNaN(x)) return "—";
+      return (x * 100).toFixed(decimals) + "%";
+    }
+
+    function formatMult(x, decimals = 2) {
+      if (x === null || x === undefined || isNaN(x)) return "—";
+      return x.toFixed(decimals) + "×";
+    }
+
+    function formatNumber(x, decimals = 2) {
+      if (x === null || x === undefined || isNaN(x)) return "—";
+      return x.toFixed(decimals);
+    }
+
+    function drawdownClass(dd) {
+      if (dd === null || dd === undefined || isNaN(dd)) return "neutral";
+      if (dd > -0.25) return "safe";
+      if (dd < -0.5) return "risky";
+      return "neutral";
+    }
+
+    function App() {
+      const [data, setData] = useState([]);
+      const [sortKey, setSortKey] = useState("sixYearReturn");
+      const [sortDir, setSortDir] = useState("desc");
+      const [assetFilter, setAssetFilter] = useState("All");
+      const [search, setSearch] = useState("");
+      const [expandedId, setExpandedId] = useState(null);
+      const [loadedAt, setLoadedAt] = useState(null);
+      const [error, setError] = useState(null);
+
+      useEffect(() => {
+        fetch("hedgenow-data.json?_=" + Date.now())
+          .then((res) => {
+            if (!res.ok) throw new Error("Failed to load data");
+            return res.json();
+          })
+          .then((json) => {
+            setData(json);
+            setLoadedAt(new Date());
+          })
+          .catch((err) => {
+            console.error(err);
+            setError("Unable to load HedgeNow data. Please ensure hedgenow-data.json is present.");
+          });
+      }, []);
+
+      const assetClasses = useMemo(() => {
+        const set = new Set();
+        data.forEach((d) => d.assetClass && set.add(d.assetClass));
+        return ["All", ...Array.from(set).sort()];
+      }, [data]);
+
+      const sortedFiltered = useMemo(() => {
+        let arr = [...data];
+        if (assetFilter !== "All") {
+          arr = arr.filter((d) => d.assetClass === assetFilter);
+        }
+        if (search.trim()) {
+          const q = search.toLowerCase();
+          arr = arr.filter(
+            (d) =>
+              (d.name && d.name.toLowerCase().includes(q)) ||
+              (d.assetClass && d.assetClass.toLowerCase().includes(q)) ||
+              (d.id && d.id.toLowerCase().includes(q))
+          );
+        }
+        arr.sort((a, b) => {
+          const va = a[sortKey];
+          const vb = b[sortKey];
+          if (va === null || va === undefined) return 1;
+          if (vb === null || vb === undefined) return -1;
+          if (sortDir === "asc") return va - vb;
+          return vb - va;
+        });
+        return arr;
+      }, [data, sortKey, sortDir, assetFilter, search]);
+
+      function toggleSort(key) {
+        if (sortKey === key) {
+          setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+        } else {
+          setSortKey(key);
+          setSortDir("desc");
+        }
+      }
+
+      function onRowClick(id) {
+        setExpandedId((prev) => (prev === id ? null : id));
+      }
+
+      return (
+        <div className="app-shell">
+          <header className="header">
+            <div className="header-pill">
+              <span className="dot"></span>
+              HEDGENOW DATA LIBRARY · LIVE VIEW
+            </div>
+            <div className="header-title">
+              HedgeNow Asset Tracker
+            </div>
+            <div className="header-subtitle">
+              Interactive view of 6-year performance, risk, and liquidity across crypto, UAE real estate, global benchmarks, and systematic strategies – designed for allocators and CIOs.
+            </div>
+          </header>
+
+          <div className="controls-row">
+            <div className="select">
+              <span className="select-label">Sort by</span>
+              <select
+                value={sortKey}
+                onChange={(e) => setSortKey(e.target.value)}
+              >
+                <option value="sixYearReturn">6-year return (×)</option>
+                <option value="annualisedReturn">Annualised return (%)</option>
+                <option value="sharpe">Sharpe ratio</option>
+                <option value="maxDrawdown">Safest by max drawdown</option>
+                <option value="ytd2026">2026 YTD (%)</option>
+              </select>
+            </div>
+
+            <div className="select">
+              <span className="select-label">Asset class</span>
+              <select
+                value={assetFilter}
+                onChange={(e) => setAssetFilter(e.target.value)}
+              >
+                {assetClasses.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="search-box">
+              <span className="select-label">Search</span>
+              <input
+                className="search-input"
+                placeholder="Name, ticker, or class…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <div className="badge">
+              <span className="badge-dot"></span>
+              CLICK ROW FOR DETAILS
+            </div>
+          </div>
+
+          <div className="table-wrapper">
+            {error && (
+              <div style={{ padding: "12px 14px", color: "#fecaca", fontSize: "0.8rem" }}>
+                {error}
+              </div>
+            )}
+            {!error && (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Class</th>
+                    <th className="sortable" onClick={() => toggleSort("sixYearReturn")}>
+                      <span>6Y Return (×)</span>
+                    </th>
+                    <th className="sortable" onClick={() => toggleSort("annualisedReturn")}>
+                      <span>Ann. Return</span>
+                    </th>
+                    <th className="sortable" onClick={() => toggleSort("sharpe")}>
+                      <span>Sharpe</span>
+                    </th>
+                    <th className="sortable" onClick={() => toggleSort("maxDrawdown")}>
+                      <span>Max DD</span>
+                    </th>
+                    <th className="sortable" onClick={() => toggleSort("ytd2026")}>
+                      <span>2026 YTD</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedFiltered.map((row) => {
+                    const isExpanded = row.id === expandedId;
+                    const ddClass = drawdownClass(row.maxDrawdown);
+                    return (
+                      <React.Fragment key={row.id}>
+                        <tr className="data-row" onClick={() => onRowClick(row.id)}>
+                          <td>
+                            <div className="asset-name">
+                              <span>{row.name || row.id}</span>
+                              <span className="sub">{row.id}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="pill">{row.assetClass || "–"}</span>
+                          </td>
+                          <td>{formatMult(row.sixYearReturn)}</td>
+                          <td>{formatPct(row.annualisedReturn)}</td>
+                          <td>{formatNumber(row.sharpe, 2)}</td>
+                          <td>
+                            <span className={"pill " + ddClass}>
+                              {formatPct(row.maxDrawdown, 0)}
+                            </span>
+                          </td>
+                          <td>{formatPct(row.ytd2026)}</td>
+                        </tr>
+                        {isExpanded && (
+                          <tr className="expanded-row">
+                            <td colSpan={7}>
+                              <div className="expanded-grid">
+                                <div>
+                                  <div className="expanded-label">Current headline</div>
+                                  <div className="expanded-value">
+                                    {row.headline || "—"}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="expanded-label">Liquidity</div>
+                                  <div className="expanded-value">
+                                    {row.liquidity || "—"}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="expanded-label">Min investment</div>
+                                  <div className="expanded-value">
+                                    {row.minInvestment || "—"}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="expanded-label">Data source</div>
+                                  <div className="expanded-value">
+                                    {row.dataSource || "HedgeNow Data Library"}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                  {sortedFiltered.length === 0 && !error && (
+                    <tr>
+                      <td colSpan="7" style={{ padding: "12px 14px", color: "#9ca3af" }}>
+                        No assets match the current filters.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          <div className="footer-note">
+            <span>
+              Risk metrics: 6-year window, annualised returns, max drawdown, and 2026 YTD based on HedgeNow Data Library calculations.
+            </span>
+            <span>
+              Data as of {loadedAt ? loadedAt.toLocaleDateString() : "latest available"} · For illustration only, not investment advice.
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>

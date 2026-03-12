@@ -1,0 +1,30 @@
+[
+  {
+    "id": "BTC-USD",
+    "name": "Bitcoin",
+    "assetClass": "Crypto",
+    "sixYearReturn": 9.5,
+    "annualisedReturn": 0.612,
+    "sharpe": 0.95,
+    "maxDrawdown": -0.76,
+    "ytd2026": 0.18,
+    "headline": "High-volatility upside with deep historical drawdowns.",
+    "liquidity": "Instant (24/7 exchanges)",
+    "minInvestment": "No formal minimum – exchange dependent",
+    "dataSource": "HedgeNow Data Library, VisionTrack / major exchanges"
+  },
+  {
+    "id": "UAE_RESIDENTIAL",
+    "name": "UAE Residential Real Estate",
+    "assetClass": "UAE Real Estate",
+    "sixYearReturn": 1.85,
+    "annualisedReturn": 0.21,
+    "sharpe": 1.38,
+    "maxDrawdown": -0.18,
+    "ytd2026": 0.05,
+    "headline": "Consistent real-return and shallow drawdowns over shocks.",
+    "liquidity": "Weeks–months (direct) / T+2 (REITs, thin volume)",
+    "minInvestment": "Typical ticket USD 250k+ (direct); much lower via REITs",
+    "dataSource": "HedgeNow Data Library, Dubai Land Department, ValuStrat, Cavendish Maxwell"
+  }
+]
